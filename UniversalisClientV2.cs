@@ -14,7 +14,7 @@ using Lumina.Excel.Sheets;
 namespace PriceInsight;
 
 public class UniversalisClientV2 : IDisposable {
-    private static readonly Dictionary<uint, string> Regions = new() { { 1, "Japan" }, { 2, "North-America" }, { 3, "Europe" }, { 4, "Oceania" } };
+    private static readonly Dictionary<uint, string> Regions = new() { { 1, "Japan" }, { 2, "North-America" }, { 3, "Europe" }, { 4, "Oceania" }, { 5, "China" } };
     internal static readonly Dictionary<uint, (string Name, string DcName, string Region)> WorldLookup = Service.DataManager.GetExcelSheet<World>()
         .ToDictionary(w => w.RowId, w => (w.Name.ExtractText(), w.DataCenter.Value.Name.ExtractText(), Regions.GetValueOrDefault(w.DataCenter.Value.Region.RowId) ?? "unknown"));
 
@@ -175,7 +175,7 @@ file class Entry {
             (world, datacenter, _) = WorldInfoResolver.GetOrUnknown(UniversalisClientV2.WorldLookup, e.worldId);
         }
 
-        return new Listing { Price = e.price.Value, Time = e.timestamp, World = world, Datacenter = datacenter };
+        return new Listing { Price = e.price.Value, WorldId = e.worldId, Time = e.timestamp, World = world, Datacenter = datacenter };
     }
 
     public Listing? ToListing(DateTime defaultTime, Dictionary<uint, DateTime> worldUploadTimes) {

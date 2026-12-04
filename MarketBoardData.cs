@@ -25,6 +25,7 @@ public record Quality<T> {
 
 public record Listing {
     public required long Price { get; init; }
+    public uint? WorldId { get; init; }
     public required string? World { get; init; }
     public required string? Datacenter { get; init; }
     public required DateTime? Time { get; init; }

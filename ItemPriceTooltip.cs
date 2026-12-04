@@ -125,6 +125,8 @@ public class ItemPriceTooltip(PriceInsightPlugin plugin) : IDisposable {
             var ownDc = mbData.Datacenter;
             var minWorld = GetNqHqData(mbData.MinimumPrice.Datacenter.Nq?.World, mbData.MinimumPrice.Datacenter.Hq?.World);
             var minDc = GetNqHqData(mbData.MinimumPrice.Region.Nq?.Datacenter, mbData.MinimumPrice.Region.Hq?.Datacenter);
+            var minDcWorldId = GetNqHqData(mbData.MinimumPrice.Datacenter.Nq?.WorldId, mbData.MinimumPrice.Datacenter.Hq?.WorldId);
+            var minRegionWorldId = GetNqHqData(mbData.MinimumPrice.Region.Nq?.WorldId, mbData.MinimumPrice.Region.Hq?.WorldId);
 
             var priceHeader = false;
             void PriceHeader() {
@@ -172,7 +174,7 @@ public class ItemPriceTooltip(PriceInsightPlugin plugin) : IDisposable {
                 return default;
             }
 
-            if (minDc != ownDc && minDc != null && plugin.Configuration.ShowRegion) {
+            if (minRegionWorldId != minDcWorldId && minRegionWorldId != null && plugin.Configuration.ShowRegion) {
                 PriceHeader();
 
                 var minWorldRegion = hq
@@ -182,7 +184,7 @@ public class ItemPriceTooltip(PriceInsightPlugin plugin) : IDisposable {
                 payloads.Add(new TextPayload("\n  Cheapest ("));
                 payloads.Add(new IconPayload(BitmapFontIcon.CrossWorld));
                 payloads.Add(new TextPayload($"{minWorldRegion}"));
-                if (plugin.Configuration.ShowDatacenterOnCrossWorlds)
+                if (plugin.Configuration.ShowDatacenterOnCrossWorlds && minDc != ownDc)
                     payloads.Add(new TextPayload($" {minDc}"));
                 payloads.Add(new TextPayload("): "));
                 PrintNqHq(mbData.MinimumPrice.Region.Nq?.Price, mbData.MinimumPrice.Region.Hq?.Price);
@@ -193,7 +195,7 @@ public class ItemPriceTooltip(PriceInsightPlugin plugin) : IDisposable {
                 }
             }
 
-            if (minWorld != ownWorld && minWorld != null && (plugin.Configuration.ShowDatacenter || (plugin.Configuration.ShowRegion && minDc == ownDc))) {
+            if (minWorld != ownWorld && minWorld != null && (plugin.Configuration.ShowDatacenter || (plugin.Configuration.ShowRegion && minRegionWorldId == minDcWorldId))) {
                 PriceHeader();
 
                 payloads.Add(new TextPayload("\n  Cheapest ("));
@@ -207,7 +209,7 @@ public class ItemPriceTooltip(PriceInsightPlugin plugin) : IDisposable {
                 }
             }
 
-            if (GetNqHqData(mbData.MinimumPrice.World.Nq,  mbData.MinimumPrice.World.Hq) != null && (plugin.Configuration.ShowWorld || (plugin.Configuration.ShowDatacenter && minWorld == ownWorld))) {
+            if (GetNqHqData(mbData.MinimumPrice.World.Nq,  mbData.MinimumPrice.World.Hq) != null && (plugin.Configuration.ShowWorld || (plugin.Configuration.ShowDatacenter && minWorld == ownWorld) || (plugin.Configuration.ShowRegion && minRegionWorldId == minDcWorldId && minWorld == ownWorld))) {
                 PriceHeader();
 
                 payloads.Add(new TextPayload($"\n  Home ({ownWorld}): "));
@@ -230,7 +232,9 @@ public class ItemPriceTooltip(PriceInsightPlugin plugin) : IDisposable {
 
             var recentWorld = GetNqHqData(mbData.MostRecentPurchase.Datacenter.Nq?.World, mbData.MostRecentPurchase.Datacenter.Hq?.World);
             var recentDc = GetNqHqData(mbData.MostRecentPurchase.Region.Nq?.Datacenter, mbData.MostRecentPurchase.Region.Hq?.Datacenter);
-            if (recentDc != ownDc && recentDc != null && plugin.Configuration.ShowMostRecentPurchaseRegion) {
+            var recentDcWorldId = GetNqHqData(mbData.MostRecentPurchase.Datacenter.Nq?.WorldId, mbData.MostRecentPurchase.Datacenter.Hq?.WorldId);
+            var recentRegionWorldId = GetNqHqData(mbData.MostRecentPurchase.Region.Nq?.WorldId, mbData.MostRecentPurchase.Region.Hq?.WorldId);
+            if (recentRegionWorldId != recentDcWorldId && recentRegionWorldId != null && plugin.Configuration.ShowMostRecentPurchaseRegion) {
                 RecentHeader();
 
                 var recentWorldRegion = hq
@@ -239,7 +243,10 @@ public class ItemPriceTooltip(PriceInsightPlugin plugin) : IDisposable {
 
                 payloads.Add(new TextPayload("\n  Region ("));
                 payloads.Add(new IconPayload(BitmapFontIcon.CrossWorld));
-                payloads.Add(new TextPayload($"{recentWorldRegion} {recentDc}): "));
+                payloads.Add(new TextPayload($"{recentWorldRegion}"));
+                if (recentDc != ownDc)
+                    payloads.Add(new TextPayload($" {recentDc}"));
+                payloads.Add(new TextPayload("): "));
                 PrintNqHq(mbData.MostRecentPurchase.Region.Nq?.Price, mbData.MostRecentPurchase.Region.Hq?.Price);
 
                 if (plugin.Configuration.ShowAge) {
@@ -248,7 +255,7 @@ public class ItemPriceTooltip(PriceInsightPlugin plugin) : IDisposable {
                 }
             }
 
-            if (recentWorld != ownWorld && recentWorld != null && (plugin.Configuration.ShowMostRecentPurchase || (plugin.Configuration.ShowMostRecentPurchaseRegion && recentDc == ownDc))) {
+            if (recentWorld != ownWorld && recentWorld != null && (plugin.Configuration.ShowMostRecentPurchase || (plugin.Configuration.ShowMostRecentPurchaseRegion && recentRegionWorldId == recentDcWorldId))) {
                 RecentHeader();
 
                 payloads.Add(new TextPayload("\n  Datacenter ("));
@@ -262,7 +269,7 @@ public class ItemPriceTooltip(PriceInsightPlugin plugin) : IDisposable {
                 }
             }
 
-            if (GetNqHqData(mbData.MostRecentPurchase.World.Nq, mbData.MostRecentPurchase.World.Hq) != null && (plugin.Configuration.ShowMostRecentPurchaseWorld || (plugin.Configuration.ShowMostRecentPurchase && recentWorld == ownWorld))) {
+            if (GetNqHqData(mbData.MostRecentPurchase.World.Nq, mbData.MostRecentPurchase.World.Hq) != null && (plugin.Configuration.ShowMostRecentPurchaseWorld || (plugin.Configuration.ShowMostRecentPurchase && recentWorld == ownWorld) || (plugin.Configuration.ShowMostRecentPurchaseRegion && recentRegionWorldId == recentDcWorldId && recentWorld == ownWorld))) {
                 RecentHeader();
 
                 payloads.Add(new TextPayload($"\n  Home ({ownWorld}): "));
